@@ -743,10 +743,11 @@ function setupEventListeners(){
       let value = e.target.value;
       value = toEnDigits(value);
       value = value.replace(/[,،٫]/g, '.');
+      const neg = value.trim().startsWith('-') || value.trim().startsWith('\u2212');
       value = value.replace(/[^0-9.]/g, '');
       const parts = value.split('.');
       if (parts.length > 2) value = parts[0] + '.' + parts.slice(1).join('');
-      e.target.value = value;
+      e.target.value = (neg ? '-' : '') + value;
     });
   });
 
@@ -754,6 +755,7 @@ function setupEventListeners(){
 }
 
 function commitField(field, input){
+  if (input.value === '-'){ input.value = ''; return; }
   if (input.value){
     addNumber(field, input.value);
     input.value = '';
@@ -764,10 +766,10 @@ function addNumber(fieldName, value){
   try{
     const numValue = parseFloat(value);
     if (isNaN(numValue)) throw new Error('الرجاء إدخال رقم صحيح');
-    if (numValue < 0) throw new Error('لا يُسمح بإدخال أرقام سالبة');
     if (numValue === 0) return;
 
     const fieldKey = FIELD_KEYS[fieldName];
+
     state.totals[fieldKey] += numValue;
     state.undoStack.push({ field: fieldKey, value: numValue });
     if (state.undoStack.length > 200) state.undoStack.shift();
